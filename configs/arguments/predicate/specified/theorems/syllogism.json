@@ -1,0 +1,58 @@
+[
+  {
+      "id": "predicate.theorem.syllogism",
+      "premises": [
+          "{A}{a} -> {B}{b}",
+          "{B}{b} -> {C}{c}"
+      ],
+      "conclusion": "{A}{a} -> {C}{c}"
+  },
+  {
+      "id": "predicate.theorem.syllogism.shared_arg",
+      "premises": [
+          "{A}{a} -> {B}{a}",
+          "{B}{a} -> {C}{a}"
+      ],
+      "conclusion": "{A}{a} -> {C}{a}"
+  },
+
+
+
+
+  {
+      "id": "__predicate.theorem.disjunctive_syllogism_0",
+      "premises": [
+          "({A}{a} v {B}{b})",
+          "¬{A}{a}"
+      ],
+      "conclusion": "{B}{b}"
+  },
+  {
+      "id": "predicate.theorem.disjunctive_syllogism_0.shared_arg",
+      "premises": [
+          "({A}{a} v {B}{a})",
+          "¬{A}{a}"
+      ],
+      "conclusion": "{B}{a}"
+  },
+
+
+
+
+  {
+      "id": "predicate.theorem.disjunctive_syllogism_1",
+      "premises": [
+          "{A}{a} -> ({B}{b} v {C}{b})",
+          "{A}{a} -> ¬{B}{b}"
+      ],
+      "conclusion": "{A}{a} -> {C}{b}"
+  },
+  {
+      "id": "predicate.theorem.disjunctive_syllogism_1.shared_arg",
+      "premises": [
+          "{A}{a} -> ({B}{a} v {C}{a})",
+          "{A}{a} -> ¬{B}{a}"
+      ],
+      "conclusion": "{A}{a} -> {C}{a}"
+  }
+]

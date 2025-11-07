@@ -1,0 +1,20 @@
+[
+  {
+      "id": "propositional.theorem.duality_and",
+      "premises": [
+          "¬({A} & {B})"
+      ],
+      "conclusion": "(¬{A} v ¬{B})"
+  },
+
+
+
+  
+  {
+      "id": "propositional.theorem.duality_or",
+      "premises": [
+          "¬({A} v {B})"
+      ],
+      "conclusion": "(¬{A} & ¬{B})"
+  }
+]

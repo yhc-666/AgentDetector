@@ -1,0 +1,35 @@
+[
+  {
+      "id": "__predicate.theorem.and_interchangeability",
+      "premises": [
+          "({A}{a} & {B}{b})"
+      ],
+      "conclusion": "({B}{b} & {A}{a})"
+  },
+  {
+      "id": "__predicate.theorem.or_interchangeability",
+      "premises": [
+          "({A}{a} v {B}{b})"
+      ],
+      "conclusion": "({B}{b} v {A}{a})"
+  },
+
+
+
+
+  {
+      "id": "predicate.theorem.and_interchangeability.shared_arg",
+      "premises": [
+          "({A}{a} & {B}{a})"
+      ],
+      "conclusion": "({B}{a} & {A}{a})"
+  },
+  {
+      "id": "predicate.theorem.or_interchangeability.shared_arg",
+      "premises": [
+          "({A}{a} v {B}{a})"
+      ],
+      "conclusion": "({B}{a} v {A}{a})"
+  }
+  
+]

@@ -1,0 +1,9 @@
+[
+  {
+      "id": "propositional.theorem.contraposition",
+      "premises": [
+          "{A} -> {B}"
+      ],
+      "conclusion": "¬{B} -> ¬{A}"
+  }
+]

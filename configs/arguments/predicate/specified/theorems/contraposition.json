@@ -1,0 +1,19 @@
+[
+  {
+      "id": "predicate.theorem.contraposition",
+      "premises": [
+          "{A}{a} -> {B}{b}"
+      ],
+      "conclusion": "¬{B}{b} -> ¬{A}{a}"
+  },
+
+
+
+  {
+      "id": "predicate.theorem.contraposition.shared_arg",
+      "premises": [
+          "{A}{a} -> {B}{a}"
+      ],
+      "conclusion": "¬{B}{a} -> ¬{A}{a}"
+  }
+]

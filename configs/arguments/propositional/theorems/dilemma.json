@@ -1,0 +1,50 @@
+[
+  {
+      "id": "propositional.theorem.dilemma",
+      "premises": [
+          "{A} -> ({B} v {C})",
+          "{B} -> {D}",
+          "{C} -> {D}"
+      ],
+      "conclusion": "{A} -> {D}"
+  },
+
+
+
+
+  {
+      "id": "propositional.theorem.constructive_dilemma",
+      "premises": [
+          "({A} v {B})",
+          "{A} -> {C}",
+          "{B} -> {D}"
+      ],
+      "conclusion": "({C} v {D})"
+  },
+
+
+
+
+  {
+      "id": "propositional.theorem.destructive_dilemma",
+      "premises": [
+          "(¬{C} v ¬{D})",
+          "{A} -> {C}",
+          "{B} -> {D}"
+      ],
+      "conclusion": "(¬{A} v ¬{B})"
+  },
+
+
+
+
+  {
+      "id": "propositional.theorem.bidirectional_dilemma",
+      "premises": [
+          "({A} v ¬{D})",
+          "{A} -> {C}",
+          "{B} -> {D}"
+      ],
+      "conclusion": "({C} v ¬{B})"
+  }
+]

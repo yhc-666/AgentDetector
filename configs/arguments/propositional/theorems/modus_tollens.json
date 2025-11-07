@@ -1,0 +1,10 @@
+[
+  {
+      "id": "propositional.theorem.modus_tollens",
+      "premises": [
+          "{A} -> {B}",
+          "¬{B}"
+      ],
+      "conclusion": "¬{A}"
+  }
+]
