@@ -82,17 +82,64 @@ class ProofTreeGenerationPipeline:
                            allow_smaller_proofs=False,
                            reference_argument_prob_in_depth_1: Optional[float] = None,
                            force_fix_illegal_intermediate_constants=False) -> ProofTree:
+        """Generate or reuse a proof tree with lightweight caching.
+
+        Rationale
+        ---------
+        Building a proof tree can be expensive because it may involve many
+        stochastic trials with structural checks and SMT (Z3) validations.
+        This helper first tries to return a previously generated tree from a
+        small in‑memory cache; if none is available, it generates a batch of
+        candidate trees and caches all but the best one for future reuse.
+
+        Behavior
+        --------
+        - Cache key: a tuple composed of the requested stem depth and the
+          generation flags that affect semantics
+          (allow_inconsistency, allow_smaller_proofs,
+           reference_argument_prob_in_depth_1,
+           force_fix_illegal_intermediate_constants).
+        - Cache hit: pick one cached tree at random (to avoid always returning
+          the same instance) and return it.
+        - Cache miss: call `self.generator.generate_tree(...)` with
+          `best_effort=True` and `get_all_trial_results=True` to obtain all
+          successful trial results; validate each tree, sort by depth, return
+          the deepest tree, and cache the remaining ones. Note that the
+          remaining trees are cached by their actual depth, which makes them
+          reusable for future requests of that depth.
+        - Cache size: cap the list per cache key at 100000 entries to avoid
+          unbounded growth.
+
+        Notes on arguments
+        ------------------
+        - `generate_stem_steps` / `extend_branches_steps`: control stem length
+          (top‑down) and branch extension (bottom‑up) forwarded to the
+          generator.
+        - `steps_limit` / `depth_limit`: global bounds forwarded to the
+          generator.
+        - `increase_depth_by_extend_branches`: if False, branch extension is
+          limited to the stem depth; otherwise, branches may increase depth.
+        - `allow_inconsistency`, `allow_smaller_proofs`: affect acceptance
+          checks inside the generator.
+        - `reference_argument_prob_in_depth_1`: controls the probability to
+          use a reference argument at depth 1 when stem depth is 1.
+        - `force_fix_illegal_intermediate_constants`: let the generator try to
+          fix illegal intermediate constants when possible.
+        """
 
         def _get_cache_key(_depth: int) -> Tuple:
             return (_depth, allow_inconsistency, allow_smaller_proofs, reference_argument_prob_in_depth_1, force_fix_illegal_intermediate_constants)
 
+        # Try reusing a cached tree for the requested stem depth and flags.
         reusable_proof_trees = self._reusable_proof_trees[_get_cache_key(generate_stem_steps)]
         if len(reusable_proof_trees) > 0:
+            # Pop a random one to avoid repeatedly serving the same tree.
             idx = random.randint(0, len(reusable_proof_trees) - 1)
             reusable_proof_tree = reusable_proof_trees[idx]
             reusable_proof_trees.pop(idx)
             return reusable_proof_tree
 
+        # No cache hit: generate a batch of candidate trees in best‑effort mode.
         trial_proof_trees = self.generator.generate_tree(
             generate_stem_steps,
             extend_branches_steps,
@@ -106,9 +153,13 @@ class ProofTreeGenerationPipeline:
             force_fix_illegal_intermediate_constants=force_fix_illegal_intermediate_constants,
             get_all_trial_results=True,
         )
+        # Structural sanity: ensure no illegal states (e.g., intermediate
+        # constants left at leaves/assumptions) before caching/returning.
         for tree in trial_proof_trees:
             tree.validate()
 
+        # Prefer the deepest tree as the return value; cache the rest by their
+        # actual depth so that future requests for that depth can reuse them.
         trial_proof_trees = sorted(trial_proof_trees, key= lambda proof_tree: proof_tree.depth)
         to_be_cached_trees, to_be_return_tree = trial_proof_trees[:-1], trial_proof_trees[-1]
 
@@ -145,7 +196,7 @@ class ProofTreeGenerationPipeline:
         variants = []
         while True:  # HONKOA: what is this while loop for?
             logics =\
-                self._build_logics(
+                self._build_logics( # 
                     generate_stem_steps,
                     extend_branches_steps,
                     num_distractors,
@@ -208,16 +259,20 @@ class ProofTreeGenerationPipeline:
     def _build_logics(self,
                       generate_stem_steps: int,
                       extend_branches_steps: int,
-                      num_distractors: int,
+                      num_distractors: int, # 每个变体要生成多少个“公式干扰项”（Formula）。为 0 时不生成干扰项，并强制只有 1 个变体
                       steps_limit: Optional[int] = None,
                       depth_limit: Optional[int] = None,
                       increase_depth_by_extend_branches=False,
-                      num_distractor_variants: int = 1,
+                      num_distractor_variants: int = 1, # 在同一棵基础 ProofTree 上，独立重复“生成干扰项”的次数，也就是产出多少份“变体”。每次循环都会复制同一棵树并单独调用干扰器
                       allow_inconsistency=False,
                       allow_smaller_proofs=False,
                       reference_argument_prob_in_depth_1: Optional[float] = None,
                       force_fix_illegal_intermediate_constants=False)\
             -> List[Tuple[ProofTree, Formula, List[Formula], bool, Dict[str, Any]]]:
+        """
+        先用_reusable_generate(...)生成一棵基础证明树，然后按 num_distractor_variants 次数，为每个变体复制这棵树并独立生成干扰项与杂项信息。因此返回列表
+        中的 ProofTree 结构相同（不同实例的拷贝），差异主要在公式干扰项、失败标记和 misc。根否定公式通常也相同，因为都由相同根公式取否并消双否定得到。
+        """
         if num_distractors == 0:
             num_distractor_variants = 1
 
